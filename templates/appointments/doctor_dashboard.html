@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Bảng điều khiển Bác sĩ - HealthyFlow{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Sidebar profile preview -->
+    <aside class="card sidebar-profile">
+        <div class="dashboard-avatar">
+            <i class="fa-solid fa-user-md"></i>
+        </div>
+        <h3>BS. {{ request.user.get_full_name|default:request.user.username }}</h3>
+        <span class="profile-role-tag" style="background-color: var(--primary-light); color: var(--primary);">
+            {{ doctor.specialty.name }}
+        </span>
+        
+        <div style="text-align: left; width: 100%; margin-top: 16px; font-size: 14px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+            <p><strong><i class="fa-solid fa-graduation-cap"></i> Học hàm:</strong> {{ doctor.qualifications|default:"Bác sĩ" }}</p>
+            <p class="mt-4"><strong><i class="fa-solid fa-door-open"></i> Phòng khám:</strong> {{ doctor.room_number|default:"Chưa cập nhật" }}</p>
+            <p class="mt-4"><strong><i class="fa-solid fa-hand-holding-dollar"></i> Giá khám:</strong> {{ doctor.consulting_fee|floatformat:0 }} VNĐ</p>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{% url 'doctor_dashboard' %}" class="sidebar-item-link active">
+                    <i class="fa-solid fa-columns"></i> Lịch hẹn của tôi
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'profile' %}" class="sidebar-item-link">
+                    <i class="fa-solid fa-user-cog"></i> Chỉnh sửa Hồ sơ
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Doctor Dashboard content -->
+    <section>
+        <!-- Quick stats cards for Doctor -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 30px;">
+            <div class="card" style="padding: 16px 20px; text-align: center;">
+                <div style="font-size: 28px; font-weight: 700; color: var(--warning);">{{ pending_bookings.count }}</div>
+                <div class="text-muted" style="font-size: 13px;">Chờ xác nhận</div>
+            </div>
+            <div class="card" style="padding: 16px 20px; text-align: center;">
+                <div style="font-size: 28px; font-weight: 700; color: var(--info);">{{ confirmed_bookings.count }}</div>
+                <div class="text-muted" style="font-size: 13px;">Đã xác nhận</div>
+            </div>
+            <div class="card" style="padding: 16px 20px; text-align: center;">
+                <div style="font-size: 28px; font-weight: 700; color: var(--success);">{{ completed_bookings.count }}</div>
+                <div class="text-muted" style="font-size: 13px;">Đã hoàn thành</div>
+            </div>
+        </div>
+
+        <div class="dashboard-tabs">
+            <button class="tab-btn active" onclick="switchTab('pending')">Chờ duyệt ({{ pending_bookings.count }})</button>
+            <button class="tab-btn" onclick="switchTab('confirmed')">Đã duyệt ({{ confirmed_bookings.count }})</button>
+            <button class="tab-btn" onclick="switchTab('completed')">Lịch sử khám ({{ completed_bookings.count }})</button>
+            <button class="tab-btn" onclick="switchTab('cancelled')">Đã hủy ({{ cancelled_bookings.count }})</button>
+        </div>
+
+        <!-- 1. Tab Pending Bookings -->
+        <div id="pending" class="tab-content active">
+            {% if pending_bookings %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Bệnh nhân</th>
+                                <th>SĐT / Giới tính</th>
+                                <th>Lý do khám</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in pending_bookings %}
+                                <tr>
+                                    <td>
+                                        <div><strong>{{ booking.schedule.time_slot }}</strong></div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">{{ booking.schedule.date|date:"d/m/Y" }}</div>
+                                    </td>
+                                    <td>
+                                        <div><strong>{{ booking.patient_fullname }}</strong></div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">DOB: {{ booking.patient_dob|date:"d/m/Y" }}</div>
+                                    </td>
+                                    <td>
+                                        <div>{{ booking.patient_phone }}</div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">{{ booking.get_patient_gender_display }}</div>
+                                    </td>
+                                    <td><span style="font-size: 13px; color: var(--text-muted);" title="{{ booking.symptoms_description }}">{{ booking.symptoms_description|truncatewords:8 }}</span></td>
+                                    <td>
+                                        <div style="display: flex; gap: 8px;">
+                                            <a href="{% url 'booking_action' booking.id 'confirm' %}" class="btn btn-primary btn-sm" style="padding: 6px 12px;"><i class="fa-solid fa-check"></i> Duyệt</a>
+                                            <button class="btn btn-danger btn-sm" style="padding: 6px 12px;" onclick="showDoctorCancelModal('{{ booking.id }}', '{{ booking.patient_fullname }}', '{{ booking.schedule.date|date:'d/m/Y' }} {{ booking.schedule.time_slot }}')"><i class="fa-solid fa-times"></i> Hủy</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card text-center" style="padding: 40px 20px;">
+                    <p class="text-muted">Không có lịch hẹn khám nào đang chờ xác nhận.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 2. Tab Confirmed Bookings -->
+        <div id="confirmed" class="tab-content">
+            {% if confirmed_bookings %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Bệnh nhân</th>
+                                <th>SĐT / Giới tính</th>
+                                <th>Lý do khám</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in confirmed_bookings %}
+                                <tr>
+                                    <td>
+                                        <div><strong>{{ booking.schedule.time_slot }}</strong></div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">{{ booking.schedule.date|date:"d/m/Y" }}</div>
+                                    </td>
+                                    <td>
+                                        <div><strong>{{ booking.patient_fullname }}</strong></div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">DOB: {{ booking.patient_dob|date:"d/m/Y" }}</div>
+                                    </td>
+                                    <td>
+                                        <div>{{ booking.patient_phone }}</div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">{{ booking.get_patient_gender_display }}</div>
+                                    </td>
+                                    <td><span style="font-size: 13px; color: var(--text-muted);">{{ booking.symptoms_description|truncatewords:8 }}</span></td>
+                                    <td>
+                                        <div style="display: flex; gap: 8px;">
+                                            <a href="{% url 'booking_action' booking.id 'complete' %}" class="btn btn-primary btn-sm" style="padding: 6px 12px; background-color: var(--secondary); box-shadow: none;"><i class="fa-solid fa-heart-pulse"></i> Xong</a>
+                                            <button class="btn btn-danger btn-sm" style="padding: 6px 12px;" onclick="showDoctorCancelModal('{{ booking.id }}', '{{ booking.patient_fullname }}', '{{ booking.schedule.date|date:'d/m/Y' }} {{ booking.schedule.time_slot }}')"><i class="fa-solid fa-times"></i> Hủy</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card text-center" style="padding: 40px 20px;">
+                    <p class="text-muted">Không có lịch hẹn khám nào đã xác nhận.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 3. Tab Completed Bookings -->
+        <div id="completed" class="tab-content">
+            {% if completed_bookings %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Bệnh nhân</th>
+                                <th>SĐT / Giới tính</th>
+                                <th>Lý do khám</th>
+                                <th>Kết quả xét nghiệm</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in completed_bookings %}
+                                <tr>
+                                    <td>
+                                        <div><strong>{{ booking.schedule.time_slot }}</strong></div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">{{ booking.schedule.date|date:"d/m/Y" }}</div>
+                                    </td>
+                                    <td>
+                                        <div><strong>{{ booking.patient_fullname }}</strong></div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">DOB: {{ booking.patient_dob|date:"d/m/Y" }}</div>
+                                    </td>
+                                    <td>
+                                        <div>{{ booking.patient_phone }}</div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">{{ booking.get_patient_gender_display }}</div>
+                                    </td>
+                                    <td><span style="font-size: 13px; color: var(--text-muted);">{{ booking.symptoms_description }}</span></td>
+                                    <td>
+                                        <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start;">
+                                            <span class="badge badge-completed" style="margin-bottom: 2px;"><i class="fa-solid fa-circle-check"></i> Đã hoàn thành</span>
+                                            {% if booking.test_result %}
+                                                <span style="font-size: 12px; color: var(--success); font-weight: bold;"><i class="fa-solid fa-file-medical"></i> Mã: {{ booking.test_result.test_code }}</span>
+                                                <a href="{% url 'doctor_test_result' booking.id %}" class="btn btn-outline btn-sm" style="padding: 4px 8px; font-size: 11px; border-radius: 4px; text-decoration: none;"><i class="fa-solid fa-edit"></i> Xem / Sửa KQ</a>
+                                            {% else %}
+                                                <a href="{% url 'doctor_test_result' booking.id %}" class="btn btn-primary btn-sm" style="padding: 4px 8px; font-size: 11px; background-color: var(--primary); color: white; border-radius: 4px; text-decoration: none; border: none;"><i class="fa-solid fa-plus-circle"></i> Nhập kết quả</a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card text-center" style="padding: 40px 20px;">
+                    <p class="text-muted">Chưa có lịch sử khám bệnh nào hoàn thành.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 4. Tab Cancelled Bookings -->
+        <div id="cancelled" class="tab-content">
+            {% if cancelled_bookings %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Bệnh nhân</th>
+                                <th>SĐT / Giới tính</th>
+                                <th>Lý do hủy lịch</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in cancelled_bookings %}
+                                <tr>
+                                    <td>
+                                        <div><strong>{{ booking.schedule.time_slot }}</strong></div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">{{ booking.schedule.date|date:"d/m/Y" }}</div>
+                                    </td>
+                                    <td>
+                                        <div><strong>{{ booking.patient_fullname }}</strong></div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">DOB: {{ booking.patient_dob|date:"d/m/Y" }}</div>
+                                    </td>
+                                    <td>
+                                        <div>{{ booking.patient_phone }}</div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">{{ booking.get_patient_gender_display }}</div>
+                                    </td>
+                                    <td><span style="font-size: 13px; color: var(--danger);">{{ booking.cancellation_reason|default:"Không có lý do chi tiết" }}</span></td>
+                                    <td>
+                                        <span class="badge badge-cancelled"><i class="fa-solid fa-ban"></i> Đã hủy</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card text-center" style="padding: 40px 20px;">
+                    <p class="text-muted">Không có lịch hẹn khám nào bị hủy.</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<!-- Modal Hủy Lịch dành cho Bác sĩ -->
+<div class="modal" id="doctorCancelModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 style="color: var(--danger);"><i class="fa-solid fa-ban"></i> Bác sĩ hủy lịch hẹn khám</h3>
+            <button class="modal-close" onclick="closeDoctorCancelModal()">&times;</button>
+        </div>
+        <p>Hành động này sẽ hủy lịch và gửi lý do cho bệnh nhân. Bạn có chắc chắn muốn hủy cuộc hẹn này?</p>
+        <div style="background-color: var(--bg-base); border-radius: var(--radius-sm); padding: 12px; margin: 16px 0; font-size: 14px;">
+            <p><strong>Bệnh nhân:</strong> <span id="modalPatientName"></span></p>
+            <p class="mt-4"><strong>Thời gian:</strong> <span id="modalDoctorDateTime"></span></p>
+        </div>
+        
+        <form id="doctorCancelForm" method="POST" action="">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label" for="doctor_cancel_reason">Lý do hủy cuộc hẹn *</label>
+                <textarea name="cancellation_reason" id="doctor_cancel_reason" class="form-control" rows="3" placeholder="Nhập lý do bác sĩ bận đột xuất, thay đổi lịch..." required></textarea>
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeDoctorCancelModal()">Quay lại</button>
+                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash-alt"></i> Xác nhận hủy lịch</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Tab switching logic for Doctor dashboard
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    // Modal control
+    const doctorCancelModal = document.getElementById('doctorCancelModal');
+    const doctorCancelForm = document.getElementById('doctorCancelForm');
+    const modalPatientName = document.getElementById('modalPatientName');
+    const modalDoctorDateTime = document.getElementById('modalDoctorDateTime');
+
+    function showDoctorCancelModal(bookingId, patientName, dateTime) {
+        modalPatientName.textContent = patientName;
+        modalDoctorDateTime.textContent = dateTime;
+        doctorCancelForm.action = `/booking/${bookingId}/cancel/`;
+        doctorCancelModal.classList.add('active');
+    }
+
+    function closeDoctorCancelModal() {
+        doctorCancelModal.classList.remove('active');
+    }
+
+    doctorCancelModal.addEventListener('click', function(e) {
+        if (e.target === doctorCancelModal) {
+            closeDoctorCancelModal();
+        }
+    });
+</script>
+{% endblock %}

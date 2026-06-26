@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Xác thực OTP đăng ký - HealthyFlow{% endblock %}
+
+{% block content %}
+<div class="booking-confirm-card" style="max-width: 500px; margin: 50px auto;">
+    <div class="card text-center" style="padding: 40px 30px;">
+        <h2><i class="fa-solid fa-envelope-shield" style="color: var(--primary); font-size: 36px; margin-bottom: 16px;"></i><br>Xác thực mã OTP</h2>
+        <p class="text-muted mt-2 mb-4" style="font-size: 14px; line-height: 1.5;">
+            Một mã xác thực gồm 6 chữ số đã được gửi đến địa chỉ email:<br>
+            <strong style="color: var(--text-main);">{{ email }}</strong>
+        </p>
+
+        <form method="POST" action="{% url 'verify_otp' %}" style="margin-top: 24px;">
+            {% csrf_token %}
+            
+            <div class="form-group" style="text-align: left;">
+                <label class="form-label" for="otp" style="font-weight: 700; text-align: center; display: block; margin-bottom: 12px; font-size: 15px;">
+                    Nhập mã OTP của bạn *
+                </label>
+                <input type="text" name="otp" id="otp" class="form-control" placeholder="______" required maxlength="6" 
+                       style="text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: 700; height: 50px; border-radius: 8px; border: 2px solid var(--border-color); width: 80%; margin: 0 auto; display: block;">
+            </div>
+
+            <!-- Countdown Timer -->
+            <div id="otp-timer-container" style="margin: 20px 0; font-size: 14px; color: var(--text-muted);">
+                Mã OTP có hiệu lực trong: <strong id="timer" style="color: var(--danger);">05:00</strong>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" style="height: 45px; font-size: 16px; font-weight: bold; border-radius: 8px; background-color: var(--primary);">
+                <i class="fa-solid fa-user-check"></i> Xác nhận & Đăng ký tài khoản
+            </button>
+        </form>
+
+        <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color); font-size: 13px;">
+            <span class="text-muted">Chưa nhận được mã? </span>
+            <a href="{% url 'resend_otp' %}" id="resend-link" class="disabled" style="font-weight: bold; color: var(--primary); text-decoration: none; pointer-events: none; opacity: 0.5;">
+                Gửi lại mã OTP
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 5 minutes countdown timer
+    let timeLeft = 300; // 300 seconds = 5 minutes
+    const timerElement = document.getElementById('timer');
+    const resendLink = document.getElementById('resend-link');
+
+    const countdown = setInterval(function() {
+        if (timeLeft <= 0) {
+            clearInterval(countdown);
+            timerElement.textContent = "Hết hạn";
+            timerElement.style.color = "var(--danger)";
+            
+            // Enable resend link
+            resendLink.classList.remove('disabled');
+            resendLink.style.pointerEvents = 'auto';
+            resendLink.style.opacity = '1';
+        } else {
+            timeLeft--;
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            
+            timerElement.textContent = `${minutes}:${seconds}`;
+        }
+    }, 1000);
+</script>
+{% endblock %}

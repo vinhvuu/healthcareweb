@@ -1,0 +1,217 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bệnh viện Đại học Việt Nhật - Chăm sóc sức khỏe toàn diện{% endblock %}</title>
+    
+    <!-- Link Google Font and Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Top Announcement Bar -->
+    <div class="top-header-bar">
+        <div class="container top-header-content">
+            <div class="top-header-info">
+                <span><i class="fa-solid fa-gift"></i> Ngày hội sức khỏe - Chăm sóc & tư vấn miễn phí</span>
+                <span class="desktop-only"><i class="fa-solid fa-envelope"></i> contact@vjuhospital.edu.vn</span>
+            </div>
+            <div>
+                <span><i class="fa-solid fa-clock"></i> Cấp cứu: 24/7</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Logo & Search Row -->
+    <div class="header-middle">
+        <div class="container header-middle-flex">
+            <a href="{% url 'home' %}" class="header-logos">
+                <!-- VJU Logo SVG Image -->
+                <img src="{% static 'images/vju_logo.svg' %}" alt="VJU Logo" style="height: 52px; width: auto;">
+                <div style="display: flex; flex-direction: column; margin-left: 8px;">
+                    <span style="font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 700; color: var(--primary-dark); line-height: 1.1;">BỆNH VIỆN ĐẠI HỌC VIỆT NHẬT</span>
+                    <span style="font-size: 11px; font-weight: 600; color: var(--secondary); letter-spacing: 0.5px;">VIETNAM JAPAN UNIVERSITY HOSPITAL</span>
+                </div>
+            </a>
+            
+            <div class="header-middle-hotline">
+                <span>Hotline tư vấn:</span>
+                <a href="tel:0942987125"><i class="fa-solid fa-phone-volume"></i> 0942 987 125</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="app-header">
+        <div class="container header-container" style="height: 60px;">
+            <button class="mobile-nav-toggle" id="mobileMenuBtn" style="margin-left: auto;">
+                <i class="fa-solid fa-bars"></i> Navigation Menu
+            </button>
+            
+            <nav class="nav-menu" id="navMenu" style="width: 100%; justify-content: space-between;">
+                <div style="display: flex; gap: 16px; align-items: center;" class="nav-left-links">
+                    <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                        Trang chủ
+                    </a>
+                    <a href="{% url 'about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">
+                        Giới thiệu
+                    </a>
+                    <a href="{% url 'service_prices' %}" class="nav-link {% if request.resolver_match.url_name == 'service_prices' %}active{% endif %}">
+                        Dịch vụ y tế
+                    </a>
+                    <a href="{% url 'doctor_list' %}" class="nav-link {% if request.resolver_match.url_name == 'doctor_list' %}active{% endif %}">
+                        Đội ngũ bác sĩ
+                    </a>
+                    <a href="{% url 'lab_lookup' %}" class="nav-link {% if request.resolver_match.url_name == 'lab_lookup' %}active{% endif %}">
+                        Tra cứu xét nghiệm
+                    </a>
+                    <a href="{% url 'news_list' %}" class="nav-link {% if request.resolver_match.url_name == 'news_list' or request.resolver_match.url_name == 'news_detail' %}active{% endif %}">
+                        Tin tức & Ưu đãi
+                    </a>
+                    <a href="{% url 'contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">
+                        Liên hệ
+                    </a>
+                </div>
+                
+                <div style="display: flex; gap: 12px; align-items: center;" class="nav-right-auth">
+                    {% if request.user.is_authenticated %}
+                        {% if request.user.profile.role == 'doctor' %}
+                            <a href="{% url 'doctor_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'doctor_dashboard' %}active{% endif %}">
+                                <i class="fa-solid fa-user-md"></i> Bác sĩ Portal
+                            </a>
+                        {% else %}
+                            <a href="{% url 'patient_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'patient_dashboard' %}active{% endif %}">
+                                <i class="fa-solid fa-calendar-check"></i> Lịch hẹn của tôi
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                            <i class="fa-solid fa-user"></i> Hồ sơ
+                        </a>
+                        <a href="{% url 'logout' %}" class="btn btn-outline btn-sm" style="padding: 6px 12px;"><i class="fa-solid fa-sign-out-alt"></i></a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline btn-sm" style="padding: 6px 12px;">Đăng nhập</a>
+                        <a href="{% url 'register' %}" class="btn btn-primary btn-sm" style="padding: 6px 12px; background-color: var(--primary);">Đăng ký</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Toast Notification Message System -->
+    {% if messages %}
+        <div class="alert-messages">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    <span>
+                        {% if message.tags == 'success' %}
+                            <i class="fa-solid fa-circle-check"></i>
+                        {% elif message.tags == 'error' or message.tags == 'danger' %}
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-info"></i>
+                        {% endif %}
+                        {{ message }}
+                    </span>
+                    <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- App Footer -->
+    <footer class="app-footer">
+        <div class="container" style="display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px; margin-bottom: 30px;">
+            <div>
+                <h4 style="color: #fff; margin-bottom: 20px; font-size: 18px;">BỆNH VIỆN ĐẠI HỌC VIỆT NHẬT</h4>
+                <p style="font-size: 14px; margin-bottom: 12px; line-height: 1.6;">
+                    <i class="fa-solid fa-location-dot" style="color: var(--secondary); margin-right: 8px;"></i>
+                    Địa chỉ: Khu đô thị Hòa Lạc, Thạch Thất, Hà Nội (Cơ sở khám bệnh vệ tinh).
+                </p>
+                <p style="font-size: 14px; margin-bottom: 12px;">
+                    <i class="fa-solid fa-phone" style="color: var(--secondary); margin-right: 8px;"></i>
+                    Hotline: 0942 987 125 | Đặt lịch khám: 1900 888 656
+                </p>
+                <p style="font-size: 14px; margin-bottom: 12px;">
+                    <i class="fa-solid fa-envelope" style="color: var(--secondary); margin-right: 8px;"></i>
+                    Email: contact@vjuhospital.edu.vn
+                </p>
+            </div>
+            <div>
+                <h4 style="color: #fff; margin-bottom: 20px; font-size: 18px;">LIÊN KẾT NHANH</h4>
+                <ul style="list-style: none; padding-left: 0; font-size: 14px; line-height: 2;">
+                    <li><a href="{% url 'about' %}" style="color: inherit;">Giới thiệu bệnh viện</a></li>
+                    <li><a href="{% url 'service_prices' %}" style="color: inherit;">Dịch vụ nổi bật & Bảng giá</a></li>
+                    <li><a href="{% url 'doctor_list' %}" style="color: inherit;">Danh sách chuyên gia bác sĩ</a></li>
+                    <li><a href="{% url 'lab_lookup' %}" style="color: inherit;">Tra cứu kết quả xét nghiệm trực tuyến</a></li>
+                    <li><a href="{% url 'contact' %}" style="color: inherit;">Gửi yêu cầu tư vấn liên hệ</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="color: #fff; margin-bottom: 20px; font-size: 18px;">LỊCH LÀM VIỆC</h4>
+                <p style="font-size: 14px; margin-bottom: 12px; line-height: 1.6;">
+                    Tất cả các ngày trong tuần (kể cả Thứ 7 & Chủ Nhật):<br>
+                    <strong>Sáng:</strong> 07:30 - 12:00<br>
+                    <strong>Chiều:</strong> 13:30 - 17:00
+                </p>
+                <p style="font-size: 13px; color: var(--text-light); border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                    * Khoa Cấp cứu hoạt động liên tục 24/24 giờ hàng ngày.
+                </p>
+            </div>
+        </div>
+        
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+            <div class="container" style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    &copy; 2026 Bệnh Viện Đại Học Việt Nhật. Bản quyền thuộc về Trường Đại học Việt Nhật (VJU - VNU).
+                </div>
+                <div>
+                    Hệ thống đặt lịch khám bệnh trực tuyến HealthyFlow.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Layout Scripts -->
+    <script>
+        // Toggle mobile navigation menu
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navMenu = document.getElementById('navMenu');
+        
+        if (mobileMenuBtn && navMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                navMenu.classList.toggle('active');
+                const icon = mobileMenuBtn.querySelector('i');
+                if (navMenu.classList.contains('active')) {
+                    icon.className = 'fa-solid fa-xmark';
+                } else {
+                    icon.className = 'fa-solid fa-bars';
+                }
+            });
+        }
+
+        // Auto dismiss alert messages after 5 seconds
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
+                setTimeout(() => alert.remove(), 500);
+            });
+        }, 5000);
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

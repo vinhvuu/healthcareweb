@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Bác sĩ {{ doctor.user.get_full_name|default:doctor.user.username }} - HealthyFlow{% endblock %}
+
+{% block content %}
+<div class="doctor-detail-layout">
+    <!-- Doctor Sidebar info card -->
+    <aside class="card text-center" style="position: sticky; top: 100px;">
+        <div class="doctor-avatar-container" style="margin: 0 auto 20px;">
+            <i class="fa-solid fa-user-doctor"></i>
+        </div>
+        <h2>BS. {{ doctor.user.get_full_name|default:doctor.user.username }}</h2>
+        <span class="profile-role-tag" style="background-color: var(--primary-light); color: var(--primary);">
+            {{ doctor.specialty.name }}
+        </span>
+        
+        <div style="text-align: left; margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+            <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-graduation-cap" style="color: var(--primary); width: 20px;"></i>
+                <span><strong>Bằng cấp:</strong> {{ doctor.qualifications }}</span>
+            </div>
+            <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-door-open" style="color: var(--primary); width: 20px;"></i>
+                <span><strong>Phòng khám:</strong> {{ doctor.room_number }}</span>
+            </div>
+            <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-hand-holding-dollar" style="color: var(--primary); width: 20px;"></i>
+                <span><strong>Giá khám:</strong> <strong style="color: var(--primary);">{{ doctor.consulting_fee|floatformat:0 }} VNĐ</strong></span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 24px;">
+            <a href="{% url 'doctor_list' %}" class="btn btn-outline btn-sm btn-full">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Doctor Details & Schedule Slots -->
+    <section>
+        <div class="card mb-4">
+            <h3 style="margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">Tiểu sử & Kinh nghiệm làm việc</h3>
+            <p style="white-space: pre-line; color: var(--text-muted);">
+                {{ doctor.biography|default:"Bác sĩ chưa có cập nhật tiểu sử chi tiết." }}
+            </p>
+        </div>
+
+        <div class="card schedule-section">
+            <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 8px;"><i class="fa-solid fa-calendar-alt"></i> Lịch khám còn trống</h3>
+            <p class="text-muted mt-4 mb-4">Vui lòng chọn một khung giờ thích hợp dưới đây để tiến hành đăng ký đặt lịch khám.</p>
+            
+            {% if grouped_schedules %}
+                {% for date, slots in grouped_schedules.items %}
+                    <div class="date-group">
+                        <div class="date-header">
+                            <i class="fa-regular fa-calendar-check" style="color: var(--primary);"></i>
+                            <span>{{ date|date:"l, d/m/Y" }}</span>
+                        </div>
+                        <div class="slots-grid">
+                            {% for slot in slots %}
+                                <a href="{% url 'booking_create' slot.id %}" class="slot-btn">
+                                    <i class="fa-regular fa-clock" style="font-size: 12px; margin-right: 4px;"></i> {{ slot.time_slot }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fa-solid fa-calendar-times"></i></div>
+                    <h3>Bác sĩ hiện không có lịch rảnh</h3>
+                    <p class="text-muted mt-4">Hiện tại bác sĩ không có khung giờ trống nào. Quý khách vui lòng kiểm tra lại sau hoặc tìm bác sĩ khác.</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

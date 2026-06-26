@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <!-- Double red outer rings -->
+  <circle cx="100" cy="100" r="96" fill="none" stroke="#be1e2d" stroke-width="2.5"/>
+  <circle cx="100" cy="100" r="91" fill="none" stroke="#be1e2d" stroke-width="1.2"/>
+  
+  <!-- White text track -->
+  <circle cx="100" cy="100" r="76" fill="#ffffff" stroke="#be1e2d" stroke-width="1.5"/>
+  
+  <!-- Text paths -->
+  <defs>
+    <!-- Top arc path for VIETNAM JAPAN UNIVERSITY -->
+    <path id="top-arc" d="M 26 100 A 74 74 0 0 1 174 100" fill="none" />
+    <!-- Bottom arc path for VNU since 1906 (needs to be drawn from left to right along the bottom, counter-clockwise to keep text upright) -->
+    <path id="bottom-arc" d="M 26 100 A 74 74 0 0 0 174 100" fill="none" />
+  </defs>
+  
+  <!-- Text elements -->
+  <text font-family="'Outfit', 'Inter', sans-serif" font-size="12.5" font-weight="700" fill="#0f6a38">
+    <!-- startOffset="50%" text-anchor="middle" centers the text along the path -->
+    <textPath href="#top-arc" startOffset="50%" text-anchor="middle">VIETNAM JAPAN UNIVERSITY</textPath>
+  </text>
+  <text font-family="'Outfit', 'Inter', sans-serif" font-size="12.5" font-weight="700" fill="#0f6a38">
+    <textPath href="#bottom-arc" startOffset="50%" text-anchor="middle">VNU since 1906</textPath>
+  </text>
+  
+  <!-- Separator Star and Dot -->
+  <!-- Left Star -->
+  <path transform="translate(24, 100) scale(0.8)" d="M 0 -5 L 1.5 -1.5 L 5 -1.5 L 2.2 0.8 L 3.2 4.3 L 0 2.2 L -3.2 4.3 L -2.2 0.8 L -5 -1.5 L -1.5 -1.5 Z" fill="#be1e2d"/>
+  <!-- Right Dot -->
+  <circle cx="176" cy="100" r="3.5" fill="#be1e2d"/>
+  
+  <!-- Center red circle -->
+  <circle cx="100" cy="100" r="54" fill="#be1e2d"/>
+  
+  <!-- Center White Lotus (bottom-left) -->
+  <g transform="translate(84, 116) scale(0.65)">
+    <!-- Center petal -->
+    <path d="M 0 10 C -5 0, -8 -10, 0 -22 C 8 -10, 5 0, 0 10 Z" fill="#ffffff"/>
+    <!-- Left petal 1 -->
+    <path d="M 0 10 C -10 0, -20 -5, -15 -18 C -5 -10, -3 -2, 0 10 Z" fill="#ffffff"/>
+    <!-- Right petal 1 -->
+    <path d="M 0 10 C 10 0, 20 -5, 15 -18 C 5 -10, 3 -2, 0 10 Z" fill="#ffffff"/>
+    <!-- Left petal 2 -->
+    <path d="M 0 10 C -15 2, -25 -2, -22 -10 C -10 -5, -5 2, 0 10 Z" fill="#ffffff"/>
+    <!-- Right petal 2 -->
+    <path d="M 0 10 C 15 2, 25 -2, 22 -10 C 10 -5, 5 2, 0 10 Z" fill="#ffffff"/>
+  </g>
+  
+  <!-- Center White Cherry Blossom (top-right) -->
+  <g transform="translate(120, 78) scale(0.72)">
+    <!-- 5 petals rotated -->
+    <g>
+      <path d="M 0 0 C -8 -8, -8 -20, -3 -22 L 0 -19 L 3 -22 C 8 -20, 8 -8, 0 0 Z" fill="#ffffff"/>
+    </g>
+    <g transform="rotate(72)">
+      <path d="M 0 0 C -8 -8, -8 -20, -3 -22 L 0 -19 L 3 -22 C 8 -20, 8 -8, 0 0 Z" fill="#ffffff"/>
+    </g>
+    <g transform="rotate(144)">
+      <path d="M 0 0 C -8 -8, -8 -20, -3 -22 L 0 -19 L 3 -22 C 8 -20, 8 -8, 0 0 Z" fill="#ffffff"/>
+    </g>
+    <g transform="rotate(216)">
+      <path d="M 0 0 C -8 -8, -8 -20, -3 -22 L 0 -19 L 3 -22 C 8 -20, 8 -8, 0 0 Z" fill="#ffffff"/>
+    </g>
+    <g transform="rotate(288)">
+      <path d="M 0 0 C -8 -8, -8 -20, -3 -22 L 0 -19 L 3 -22 C 8 -20, 8 -8, 0 0 Z" fill="#ffffff"/>
+    </g>
+  </g>
+</svg>

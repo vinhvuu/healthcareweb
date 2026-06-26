@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Bảng điều khiển Bệnh nhân - HealthyFlow{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Sidebar profile preview -->
+    <aside class="card sidebar-profile">
+        <div class="dashboard-avatar">
+            <i class="fa-solid fa-user-injured"></i>
+        </div>
+        <h3>{{ request.user.get_full_name|default:request.user.username }}</h3>
+        <span class="profile-role-tag">Bệnh nhân</span>
+        
+        <div style="text-align: left; width: 100%; margin-top: 16px; font-size: 14px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+            <p><strong><i class="fa-solid fa-phone"></i> SĐT:</strong> {{ request.user.profile.phone_number|default:"Chưa cập nhật" }}</p>
+            <p class="mt-4"><strong><i class="fa-solid fa-venus-mars"></i> Giới tính:</strong> {{ request.user.profile.get_gender_display|default:"Chưa cập nhật" }}</p>
+            <p class="mt-4"><strong><i class="fa-solid fa-map-marker-alt"></i> Địa chỉ:</strong> {{ request.user.profile.address|default:"Chưa cập nhật" }}</p>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{% url 'patient_dashboard' %}" class="sidebar-item-link active">
+                    <i class="fa-solid fa-calendar-check"></i> Lịch hẹn của tôi
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'profile' %}" class="sidebar-item-link">
+                    <i class="fa-solid fa-user-cog"></i> Chỉnh sửa Hồ sơ
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <section>
+        <div class="dashboard-tabs">
+            <button class="tab-btn active" onclick="switchTab('upcoming')">Lịch khám sắp tới</button>
+            <button class="tab-btn" onclick="switchTab('history')">Lịch sử khám bệnh</button>
+        </div>
+
+        <!-- Tab 1: Upcoming Appointments -->
+        <div id="upcoming" class="tab-content active">
+            {% if upcoming_bookings %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Bác sĩ</th>
+                                <th>Chuyên khoa</th>
+                                <th>Thời gian</th>
+                                <th>Phòng</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in upcoming_bookings %}
+                                <tr>
+                                    <td>
+                                        <strong>BS. {{ booking.doctor.user.get_full_name|default:booking.doctor.user.username }}</strong>
+                                    </td>
+                                    <td>{{ booking.doctor.specialty.name }}</td>
+                                    <td>
+                                        <div>{{ booking.schedule.time_slot }}</div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">{{ booking.schedule.date|date:"d/m/Y" }}</div>
+                                    </td>
+                                    <td>Phòng {{ booking.doctor.room_number }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                                        {% if booking.status == 'pending' and booking.auto_confirm_time_left > 0 %}
+                                            <div class="countdown-timer" data-seconds="{{ booking.auto_confirm_time_left }}" style="font-size: 11px; margin-top: 6px; font-weight: 600; color: #ff9800; display: flex; align-items: center; gap: 4px;">
+                                                <i class="fa-solid fa-hourglass-half"></i> Tự xác nhận: <span class="time-display">--:--</span>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if booking.status == 'pending' and booking.auto_confirm_time_left > 0 %}
+                                            <button class="btn btn-danger btn-sm" onclick="showCancelModal('{{ booking.id }}', 'BS. {{ booking.doctor.user.get_full_name|default:booking.doctor.user.username }}', '{{ booking.schedule.date|date:'d/m/Y' }} {{ booking.schedule.time_slot }}')">
+                                                <i class="fa-solid fa-calendar-minus"></i> Hủy lịch
+                                            </button>
+                                        {% else %}
+                                            <button class="btn btn-secondary btn-sm" disabled style="opacity: 0.65; cursor: not-allowed;" title="Lịch hẹn đã tự động xác nhận, không thể tự hủy.">
+                                                <i class="fa-solid fa-lock"></i> Đã khóa hủy
+                                            </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card text-center" style="padding: 60px 20px;">
+                    <div class="empty-state-icon"><i class="fa-solid fa-notes-medical"></i></div>
+                    <h3>Bạn chưa có lịch khám nào sắp tới</h3>
+                    <p class="text-muted mt-4">Hãy chăm sóc sức khỏe bản thân và đặt lịch khám với các bác sĩ chuyên khoa giỏi nhất.</p>
+                    <div class="mt-4">
+                        <a href="{% url 'doctor_list' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-calendar-plus"></i> Đặt lịch khám ngay</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab 2: History Appointments -->
+        <div id="history" class="tab-content">
+            {% if history_bookings %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Bác sĩ</th>
+                                <th>Chuyên khoa</th>
+                                <th>Thời gian</th>
+                                <th>Người khám</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in history_bookings %}
+                                <tr>
+                                    <td>
+                                        <strong>BS. {{ booking.doctor.user.get_full_name|default:booking.doctor.user.username }}</strong>
+                                    </td>
+                                    <td>{{ booking.doctor.specialty.name }}</td>
+                                    <td>
+                                        <div>{{ booking.schedule.time_slot }}</div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">{{ booking.schedule.date|date:"d/m/Y" }}</div>
+                                    </td>
+                                    <td>
+                                        <div>{{ booking.patient_fullname }}</div>
+                                        <div style="font-size: 12px; color: var(--text-muted);">SĐT: {{ booking.patient_phone }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                                        {% if booking.status == 'cancelled' and booking.cancellation_reason %}
+                                            <div style="font-size: 11px; color: var(--danger); margin-top: 4px; max-width: 180px;">
+                                                Lý do: {{ booking.cancellation_reason }}
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card text-center" style="padding: 60px 20px;">
+                    <div class="empty-state-icon"><i class="fa-solid fa-folder-open"></i></div>
+                    <h3>Chưa có lịch sử khám bệnh nào</h3>
+                    <p class="text-muted mt-4">Các cuộc hẹn đã hoàn thành hoặc đã hủy sẽ hiển thị ở đây để bạn dễ dàng theo dõi.</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<!-- Modal Hủy Lịch -->
+<div class="modal" id="cancelModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> Xác nhận hủy lịch khám</h3>
+            <button class="modal-close" onclick="closeCancelModal()">&times;</button>
+        </div>
+        <p>Bạn có chắc chắn muốn hủy cuộc hẹn này không?</p>
+        <div style="background-color: var(--bg-base); border-radius: var(--radius-sm); padding: 12px; margin: 16px 0; font-size: 14px;">
+            <p><strong>Bác sĩ:</strong> <span id="modalDoctorName"></span></p>
+            <p class="mt-4"><strong>Thời gian:</strong> <span id="modalDateTime"></span></p>
+        </div>
+        
+        <form id="cancelForm" method="POST" action="">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label" for="cancel_reason">Lý do hủy lịch (không bắt buộc)</label>
+                <textarea name="cancellation_reason" id="cancel_reason" class="form-control" rows="3" placeholder="Nhập lý do hủy cuộc hẹn khám..."></textarea>
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeCancelModal()">Quay lại</button>
+                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash-alt"></i> Đồng ý hủy lịch</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Tab switching logic
+    function switchTab(tabId) {
+        // Toggle tab button active state
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        
+        // Toggle tab content display
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    // Modal Control
+    const cancelModal = document.getElementById('cancelModal');
+    const cancelForm = document.getElementById('cancelForm');
+    const modalDoctorName = document.getElementById('modalDoctorName');
+    const modalDateTime = document.getElementById('modalDateTime');
+
+    function showCancelModal(bookingId, doctorName, dateTime) {
+        modalDoctorName.textContent = doctorName;
+        modalDateTime.textContent = dateTime;
+        cancelForm.action = `/booking/${bookingId}/cancel/`;
+        cancelModal.classList.add('active');
+    }
+
+    function closeCancelModal() {
+        cancelModal.classList.remove('active');
+    }
+
+    // Close modal if user clicks background
+    cancelModal.addEventListener('click', function(e) {
+        if (e.target === cancelModal) {
+            closeCancelModal();
+        }
+    });
+
+    // Countdown logic
+    document.addEventListener("DOMContentLoaded", function() {
+        const timers = document.querySelectorAll(".countdown-timer");
+        timers.forEach(timer => {
+            let seconds = parseInt(timer.getAttribute("data-seconds"));
+            const display = timer.querySelector(".time-display");
+            
+            function updateTimer() {
+                if (seconds <= 0) {
+                    display.textContent = "Đang xác nhận...";
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                    return;
+                }
+                
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                display.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                seconds--;
+                setTimeout(updateTimer, 1000);
+            }
+            
+            updateTimer();
+        });
+    });
+</script>
+{% endblock %}

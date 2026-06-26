@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Không tìm thấy trang - HealthyFlow{% endblock %}
+
+{% block content %}
+<div class="card error-page-card text-center">
+    <div class="error-code">404</div>
+    <h2>Trang bạn tìm kiếm không tồn tại</h2>
+    <p class="text-muted mt-4">Có vẻ như đường dẫn này đã bị xóa hoặc nhập sai địa chỉ. Vui lòng quay lại trang chủ.</p>
+    <div class="mt-4">
+        <a href="{% url 'home' %}" class="btn btn-primary">
+            <i class="fa-solid fa-house"></i> Quay về Trang chủ
+        </a>
+    </div>
+</div>
+{% endblock %}

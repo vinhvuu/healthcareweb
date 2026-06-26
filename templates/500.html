@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Lỗi máy chủ - HealthyFlow{% endblock %}
+
+{% block content %}
+<div class="card error-page-card text-center">
+    <div class="error-code"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <h2>Đã xảy ra lỗi hệ thống</h2>
+    <p class="text-muted mt-4">Máy chủ đang gặp sự cố kỹ thuật tạm thời. Vui lòng thử lại sau hoặc liên hệ quản trị viên.</p>
+    <div class="mt-4">
+        <a href="{% url 'home' %}" class="btn btn-primary">
+            <i class="fa-solid fa-house"></i> Quay về Trang chủ
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Tra cứu kết quả xét nghiệm trực tuyến - VJU Hospital{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 40px; text-align: center;">
+        <h1 class="section-title">Tra cứu kết quả xét nghiệm</h1>
+        <p class="section-subtitle">Nhập mã phiếu xét nghiệm và số điện thoại liên kết để tra cứu kết quả y khoa</p>
+    </div>
+
+    <!-- Lookup Form -->
+    <div class="card lab-lookup-card">
+        <form method="GET" action="{% url 'lab_lookup' %}">
+            <div class="form-group">
+                <label class="form-label" for="{{ form.test_code.id_for_label }}">Mã phiếu xét nghiệm <span style="color: var(--danger);">*</span></label>
+                {{ form.test_code }}
+                <span class="help-text">Được in trên góc phải phiếu hẹn lấy mẫu, ví dụ: VJU-2026-0001</span>
+                {{ form.test_code.errors }}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="{{ form.patient_phone.id_for_label }}">Số điện thoại bệnh nhân <span style="color: var(--danger);">*</span></label>
+                {{ form.patient_phone }}
+                <span class="help-text">Số điện thoại đăng ký khi làm thủ tục khám bệnh</span>
+                {{ form.patient_phone.errors }}
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-full" style="background-color: var(--primary);"><i class="fa-solid fa-search"></i> Tra cứu kết quả</button>
+        </form>
+    </div>
+
+    <!-- Results Display -->
+    {% if searched %}
+        {% if result %}
+            <div class="result-box">
+                <!-- Result General Information -->
+                <div class="result-header">
+                    <h3>KẾT QUẢ XÉT NGHIỆM Y KHOA</h3>
+                    <p style="font-size: 13px; opacity: 0.9;">Phiếu số: {{ result.test_code }} | Thực hiện ngày: {{ result.test_date|date:"d/m/Y H:i" }}</p>
+                </div>
+                
+                <div class="result-patient-info">
+                    <div class="result-info-item">
+                        <label>Họ và tên bệnh nhân</label>
+                        <span>{{ result.patient_name }}</span>
+                    </div>
+                    <div class="result-info-item">
+                        <label>Ngày sinh</label>
+                        <span>{{ result.patient_dob|date:"d/m/Y" }}</span>
+                    </div>
+                    <div class="result-info-item">
+                        <label>Số điện thoại</label>
+                        <span>{{ result.patient_phone }}</span>
+                    </div>
+                    <div class="result-info-item">
+                        <label>Bác sĩ chỉ định</label>
+                        <span>{{ result.doctor_name }}</span>
+                    </div>
+                    <div class="result-info-item" style="grid-column: 1 / -1;">
+                        <label>Chẩn đoán lâm sàng</label>
+                        <span>{{ result.diagnosis|default:"Đang cập nhật..." }}</span>
+                    </div>
+                </div>
+
+                <!-- Result Details Table -->
+                <div class="result-details-section">
+                    <h4 style="color: var(--primary-dark); margin: 30px 0 15px; font-size: 18px;"><i class="fa-solid fa-flask"></i> Danh sách các chỉ số phân tích</h4>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Tên chỉ số xét nghiệm</th>
+                                    <th>Kết quả đo</th>
+                                    <th>Khoảng tham chiếu</th>
+                                    <th>Đơn vị</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for detail in result.details.all %}
+                                    <tr>
+                                        <td style="font-weight: 600;">{{ detail.test_name }}</td>
+                                        <td style="font-weight: 700; color: var(--text-main);">{{ detail.result_value }}</td>
+                                        <td style="color: var(--text-muted);">{{ detail.reference_range }}</td>
+                                        <td>{{ detail.unit }}</td>
+                                        <td>
+                                            {% if detail.status == 'normal' %}
+                                                <span class="badge badge-normal"><i class="fa-solid fa-circle-check" style="margin-right: 4px;"></i> Bình thường</span>
+                                            {% elif detail.status == 'high' %}
+                                                <span class="badge badge-high"><i class="fa-solid fa-triangle-exclamation" style="margin-right: 4px;"></i> Tăng cao</span>
+                                            {% elif detail.status == 'low' %}
+                                                <span class="badge badge-low"><i class="fa-solid fa-circle-minus" style="margin-right: 4px;"></i> Giảm thấp</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="5" style="text-align: center;" class="text-muted">Không có chi tiết chỉ số nào được ghi nhận.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Conclusion Box -->
+                    <div class="result-conclusion-card">
+                        <h4>Kết luận chung của bác sĩ</h4>
+                        <p style="font-size: 14px; line-height: 1.6; margin-bottom: 12px;">{{ result.conclusion|default:"Chưa có kết luận chính thức từ bác sĩ." }}</p>
+                        
+                        {% if result.notes %}
+                            <h5 style="color: var(--danger); font-size: 13px; font-weight: 700; margin-top: 15px;"><i class="fa-solid fa-user-doctor"></i> Lời dặn của bác sĩ:</h5>
+                            <p style="font-size: 13px; font-style: italic; line-height: 1.5; color: var(--text-muted);">{{ result.notes }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- Not Found State is handled by Django messages, but we add a visual card -->
+            <div class="card text-center" style="margin-top: 40px; padding: 40px;">
+                <div style="font-size: 48px; color: var(--danger); margin-bottom: 16px;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h3 style="color: var(--primary-dark); margin-bottom: 8px;">Không tìm thấy thông tin</h3>
+                <p class="text-muted" style="max-width: 500px; margin: 0 auto;">Vui lòng kiểm tra lại chính xác Mã phiếu xét nghiệm (Ví dụ: VJU-2026-0001) và số điện thoại liên kết của bạn.</p>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

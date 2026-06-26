@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Liên hệ Bệnh viện Đại học Việt Nhật - VJU Hospital{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 40px; text-align: center;">
+        <h1 class="section-title">Liên hệ & Tư vấn y khoa</h1>
+        <p class="section-subtitle">Gửi câu hỏi cho chúng tôi hoặc đặt lịch khám trực tiếp</p>
+    </div>
+
+    <div class="contact-container-grid">
+        <!-- Contact Form Card -->
+        <div class="card">
+            <h2 style="color: var(--primary); margin-bottom: 20px; font-size: 22px;">Gửi yêu cầu tư vấn</h2>
+            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px;">Nếu quý khách có câu hỏi hoặc cần hỗ trợ y khoa, vui lòng điền thông tin vào mẫu dưới đây. Đội ngũ tư vấn viên của chúng tôi sẽ liên hệ lại trong thời gian sớm nhất.</p>
+            
+            <form action="{% url 'contact' %}" method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.fullname.id_for_label }}">Họ và tên <span style="color: var(--danger);">*</span></label>
+                    {{ form.fullname }}
+                    {{ form.fullname.errors }}
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.phone.id_for_label }}">Số điện thoại <span style="color: var(--danger);">*</span></label>
+                        {{ form.phone }}
+                        {{ form.phone.errors }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.email.id_for_label }}">Email liên hệ</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.subject.id_for_label }}">Chủ đề cần tư vấn <span style="color: var(--danger);">*</span></label>
+                    {{ form.subject }}
+                    {{ form.subject.errors }}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.message.id_for_label }}">Nội dung tin nhắn <span style="color: var(--danger);">*</span></label>
+                    {{ form.message }}
+                    {{ form.message.errors }}
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full" style="background-color: var(--primary);"><i class="fa-solid fa-paper-plane"></i> Gửi yêu cầu ngay</button>
+            </form>
+        </div>
+
+        <!-- Contact Information Sidebar -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="card" style="border-left: 4px solid var(--primary);">
+                <h3 style="color: var(--primary-dark); margin-bottom: 16px; font-size: 18px;"><i class="fa-solid fa-hospital"></i> Bệnh Viện Đại Học Việt Nhật</h3>
+                <p style="font-size: 14px; margin-bottom: 12px; line-height: 1.6;">
+                    <strong>Địa chỉ:</strong> Khu đô thị Hòa Lạc, Thạch Thất, Hà Nội.
+                </p>
+                <p style="font-size: 14px; margin-bottom: 12px;">
+                    <strong>Hotline tư vấn:</strong> 0942 987 125
+                </p>
+                <p style="font-size: 14px; margin-bottom: 12px;">
+                    <strong>Tổng đài đặt khám:</strong> 1900 888 656
+                </p>
+                <p style="font-size: 14px; margin-bottom: 12px;">
+                    <strong>Email:</strong> contact@vjuhospital.edu.vn
+                </p>
+            </div>
+
+            <div class="card" style="border-left: 4px solid var(--secondary);">
+                <h3 style="color: var(--secondary-dark); margin-bottom: 16px; font-size: 18px;"><i class="fa-solid fa-clock"></i> Giờ đón tiếp bệnh nhân</h3>
+                <p style="font-size: 14px; margin-bottom: 8px; line-height: 1.6;">
+                    Làm việc từ Thứ Hai đến Chủ Nhật (kể cả ngày lễ):
+                </p>
+                <p style="font-size: 14px; line-height: 1.6;">
+                    <strong>Sáng:</strong> 07:30 - 12:00<br>
+                    <strong>Chiều:</strong> 13:30 - 17:00<br>
+                    <span style="color: var(--danger); font-weight: 600;">* Cấp cứu & Phòng mổ hoạt động 24/7.</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Map Container -->
+    <div class="map-embed">
+        <!-- Embedded Google Maps location for Vietnam Japan University, Hoa Lac Campus -->
+        <iframe src="https://maps.google.com/maps?q=Trường%20Đại%20học%20Việt%20Nhật,%20Hòa%20Lạc,%20Thạch%20Thất,%20Hà%20Nội&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                width="100%" 
+                height="100%" 
+                style="border:0;" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+    </div>
+</div>
+{% endblock %}

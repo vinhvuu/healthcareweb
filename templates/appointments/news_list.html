@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Tin tức & Ưu đãi - Bệnh viện Đại học Việt Nhật{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 40px; text-align: center;">
+        <h1 class="section-title">Tin tức, Ưu đãi & Cẩm nang Y khoa</h1>
+        <p class="section-subtitle">Cập nhật thông tin y tế, tin tức hoạt động bệnh viện và tư vấn sức khỏe từ chuyên gia</p>
+    </div>
+
+    <!-- Main Layout Grid -->
+    <div class="news-layout-grid">
+        
+        <!-- Main Content: Posts List -->
+        <div>
+            <!-- Search Widget (Mobile & Tablet visible) -->
+            <div class="card" style="margin-bottom: 30px; padding: 20px;">
+                <form method="GET" action="{% url 'news_list' %}" style="display: flex; gap: 12px;">
+                    <input type="text" name="q" class="form-control" placeholder="Tìm kiếm bài viết, cẩm nang..." value="{{ query }}">
+                    {% if selected_category %}
+                        <input type="hidden" name="category" value="{{ selected_category }}">
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary" style="background-color: var(--primary);"><i class="fa-solid fa-search"></i> Tìm</button>
+                </form>
+            </div>
+
+            <div class="news-posts-list">
+                {% for post in posts %}
+                    <div class="card service-card">
+                        {% if post.image_url %}
+                            <div class="news-card-img" style="background-image: url('{{ post.image_url }}');"></div>
+                        {% else %}
+                            <div class="news-card-img" style="background-image: url('https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=600&auto=format&fit=crop');"></div>
+                        {% endif %}
+                        <div class="news-card-body">
+                            <span class="badge" style="background-color: var(--secondary-light); color: var(--secondary); font-size: 11px; margin-bottom: 10px;">
+                                {{ post.category.name }}
+                            </span>
+                            <h3 class="news-card-title">
+                                <a href="{% url 'news_detail' post.slug %}" style="color: inherit; text-decoration: none;">{{ post.title }}</a>
+                            </h3>
+                            <p class="news-card-summary">
+                                {{ post.summary|truncatechars:120 }}
+                            </p>
+                            <div class="news-card-meta">
+                                <span><i class="fa-solid fa-user"></i> {{ post.author }}</span>
+                                <span><i class="fa-solid fa-calendar-days"></i> {{ post.created_at|date:"d/m/Y" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="card" style="grid-column: 1 / -1; padding: 40px; text-align: center;">
+                        <div style="font-size: 40px; color: var(--text-light); margin-bottom: 16px;"><i class="fa-solid fa-newspaper"></i></div>
+                        <h3 style="color: var(--primary-dark);">Không tìm thấy bài viết nào</h3>
+                        <p class="text-muted">Vui lòng thử tìm kiếm bằng từ khóa khác hoặc quay lại danh mục khác.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Sidebar Widgets -->
+        <aside>
+            <!-- Category Widget -->
+            <div class="blog-sidebar-widget">
+                <h3>DANH MỤC TIN TỨC</h3>
+                <ul style="list-style: none; padding-left: 0; line-height: 2.2;">
+                    <li>
+                        <a href="{% url 'news_list' %}" style="font-weight: {% if not selected_category %}600; color: var(--primary);{% else %}500; color: var(--text-muted);{% endif %}">
+                            Tất cả danh mục
+                        </a>
+                    </li>
+                    {% for cat in categories %}
+                        <li>
+                            <a href="{% url 'news_list' %}?category={{ cat.slug }}" style="font-weight: {% if selected_category == cat.slug %}600; color: var(--primary);{% else %}500; color: var(--text-muted);{% endif %}">
+                                {{ cat.name }} ({{ cat.posts.count }})
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Health Banner Callout -->
+            <div class="card text-center" style="background-color: var(--primary); color: #fff; border: none; padding: 24px;">
+                <div style="font-size: 32px; margin-bottom: 12px;"><i class="fa-solid fa-phone-volume"></i></div>
+                <h4 style="color: #fff; margin-bottom: 8px;">Cần tư vấn trực tiếp?</h4>
+                <p style="font-size: 13px; opacity: 0.85; margin-bottom: 20px; line-height: 1.4;">Liên hệ ngay tổng đài chăm sóc khách hàng của VJU để được giải đáp thắc mắc sức khỏe nhanh chóng.</p>
+                <a href="tel:0942987125" class="btn btn-secondary btn-sm" style="background-color: #fff; color: var(--primary); border: none;">Gọi: 0942 987 125</a>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

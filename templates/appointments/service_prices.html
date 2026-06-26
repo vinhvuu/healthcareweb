@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Bảng giá dịch vụ y tế - VJU Hospital{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 40px; text-align: center;">
+        <h1 class="section-title">Bảng giá dịch vụ y tế</h1>
+        <p class="section-subtitle">Minh bạch bảng giá các gói khám lâm sàng, chẩn đoán hình ảnh và xét nghiệm tại VJU</p>
+    </div>
+
+    <!-- Search Form and Filter Bar -->
+    <div class="card search-filter-box" style="margin-bottom: 40px;">
+        <form method="GET" action="{% url 'service_prices' %}" class="search-form-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-size: 13px;">Từ khóa tìm kiếm</label>
+                <input type="text" name="q" class="form-control" placeholder="Nhập tên dịch vụ, xét nghiệm cần tra..." value="{{ query }}">
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-size: 13px;">Phân loại chuyên mục</label>
+                <select name="category" class="form-control">
+                    <option value="">Tất cả chuyên mục</option>
+                    {% for cat_val, cat_lbl in categories %}
+                        <option value="{{ cat_val }}" {% if selected_category == cat_val %}selected{% endif %}>{{ cat_lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="padding: 12px 24px; background-color: var(--primary);"><i class="fa-solid fa-magnifying-glass"></i> Lọc bảng giá</button>
+        </form>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="services-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="services-sidebar-cats desktop-only">
+            <h3 style="color: var(--primary-dark); font-size: 16px; margin-bottom: 16px; font-weight: 700; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">DANH MỤC DỊCH VỤ</h3>
+            <a href="{% url 'service_prices' %}" class="service-cat-link {% if not selected_category %}active{% endif %}">
+                Tất cả dịch vụ
+            </a>
+            {% for cat_val, cat_lbl in categories %}
+                <a href="{% url 'service_prices' %}?category={{ cat_val }}" class="service-cat-link {% if selected_category == cat_val %}active{% endif %}">
+                    {{ cat_lbl }}
+                </a>
+            {% endfor %}
+        </aside>
+
+        <!-- Services Catalog list -->
+        <div class="services-list-container">
+            <div class="service-cat-group">
+                <h2 class="service-cat-title">
+                    {% if selected_category %}
+                        {% for cat_val, cat_lbl in categories %}
+                            {% if selected_category == cat_val %}{{ cat_lbl }}{% endif %}
+                        {% endfor %}
+                    {% else %}
+                        Danh mục bảng giá dịch vụ
+                    {% endif %}
+                </h2>
+                
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th style="width: 55%;">Tên dịch vụ / Xét nghiệm</th>
+                                <th style="width: 25%;">Phân loại chuyên khoa</th>
+                                <th style="width: 20%; text-align: right;">Đơn giá (VNĐ)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for svc in services %}
+                                <tr>
+                                    <td>
+                                        <div style="font-weight: 600; color: var(--primary-dark);">{{ svc.name }}</div>
+                                        {% if svc.description %}
+                                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.4;">{{ svc.description }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge" style="background-color: var(--primary-light); color: var(--primary); font-size: 11px;">
+                                            {{ svc.get_category_display }}
+                                        </span>
+                                    </td>
+                                    <td style="font-weight: 700; color: var(--primary); font-size: 16px; text-align: right;">
+                                        {{ svc.price|floatformat:0 }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" style="text-align: center; padding: 40px;" class="text-muted">
+                                        Không tìm thấy dịch vụ y tế nào khớp với từ khóa đã lọc.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

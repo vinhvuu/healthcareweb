@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Hồ sơ cá nhân - HealthyFlow{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Sidebar profile preview -->
+    <aside class="card sidebar-profile">
+        <div class="dashboard-avatar">
+            {% if request.user.profile.role == 'doctor' %}
+                <i class="fa-solid fa-user-md"></i>
+            {% else %}
+                <i class="fa-solid fa-user-injured"></i>
+            {% endif %}
+        </div>
+        <h3>{{ request.user.get_full_name|default:request.user.username }}</h3>
+        <span class="profile-role-tag">{{ request.user.profile.get_role_display }}</span>
+        
+        <ul class="sidebar-menu">
+            {% if request.user.profile.role == 'doctor' %}
+                <li>
+                    <a href="{% url 'doctor_dashboard' %}" class="sidebar-item-link">
+                        <i class="fa-solid fa-columns"></i> Dashboard của tôi
+                    </a>
+                </li>
+            {% else %}
+                <li>
+                    <a href="{% url 'patient_dashboard' %}" class="sidebar-item-link">
+                        <i class="fa-solid fa-calendar-check"></i> Lịch hẹn của tôi
+                    </a>
+                </li>
+            {% endif %}
+            <li>
+                <a href="{% url 'profile' %}" class="sidebar-item-link active">
+                    <i class="fa-solid fa-user-cog"></i> Chỉnh sửa Hồ sơ
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main content form -->
+    <section class="card">
+        <h2 style="margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+            <i class="fa-solid fa-user-edit"></i> Chỉnh sửa thông tin cá nhân
+        </h2>
+        
+        <form method="POST" action="{% url 'profile' %}">
+            {% csrf_token %}
+            
+            <h3 style="font-size: 16px; color: var(--primary); margin-bottom: 16px;">Tài khoản đăng nhập</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Tên đăng nhập (Username)</label>
+                    <input type="text" class="form-control" value="{{ request.user.username }}" disabled style="cursor: not-allowed; background-color: #f1f3f5;">
+                    <span class="help-text">Không thể thay đổi tên đăng nhập.</span>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ user_form.email.id_for_label }}">{{ user_form.email.label }}</label>
+                    {{ user_form.email }}
+                    {% if user_form.email.errors %}<ul class="form-errors">{% for error in user_form.email.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            </div>
+            
+            <h3 style="font-size: 16px; color: var(--primary); margin-top: 24px; margin-bottom: 16px;">Hồ sơ y tế / Liên hệ</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label" for="{{ user_form.last_name.id_for_label }}">{{ user_form.last_name.label }}</label>
+                    {{ user_form.last_name }}
+                    {% if user_form.last_name.errors %}<ul class="form-errors">{% for error in user_form.last_name.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ user_form.first_name.id_for_label }}">{{ user_form.first_name.label }}</label>
+                    {{ user_form.first_name }}
+                    {% if user_form.first_name.errors %}<ul class="form-errors">{% for error in user_form.first_name.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label" for="{{ profile_form.phone_number.id_for_label }}">{{ profile_form.phone_number.label }}</label>
+                    {{ profile_form.phone_number }}
+                    {% if profile_form.phone_number.errors %}<ul class="form-errors">{% for error in profile_form.phone_number.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ profile_form.gender.id_for_label }}">{{ profile_form.gender.label }}</label>
+                    {{ profile_form.gender }}
+                    {% if profile_form.gender.errors %}<ul class="form-errors">{% for error in profile_form.gender.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="{{ profile_form.date_of_birth.id_for_label }}">{{ profile_form.date_of_birth.label }}</label>
+                {{ profile_form.date_of_birth }}
+                {% if profile_form.date_of_birth.errors %}<ul class="form-errors">{% for error in profile_form.date_of_birth.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="{{ profile_form.address.id_for_label }}">{{ profile_form.address.label }}</label>
+                {{ profile_form.address }}
+                {% if profile_form.address.errors %}<ul class="form-errors">{% for error in profile_form.address.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-primary mt-4"><i class="fa-solid fa-save"></i> Lưu thay đổi</button>
+        </form>
+    </section>
+</div>
+
+<script>
+    // Add bootstrap form-control classes dynamically for profiles fields
+    document.querySelectorAll('input, select, textarea').forEach(function(el) {
+        if (!el.classList.contains('form-control') && el.type !== 'submit' && el.name !== '') {
+            el.classList.add('form-control');
+        }
+    });
+</script>
+{% endblock %}

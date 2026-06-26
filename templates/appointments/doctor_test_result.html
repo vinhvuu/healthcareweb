@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Nhập kết quả xét nghiệm - HealthyFlow{% endblock %}
+
+{% block content %}
+<div class="booking-confirm-card" style="max-width: 900px; margin: 0 auto 50px;">
+    <div class="card">
+        <h2 class="text-center" style="margin-bottom: 8px;">
+            <i class="fa-solid fa-flask" style="color: var(--primary);"></i> Nhập Kết Quả Xét Nghiệm
+        </h2>
+        <p class="text-center text-muted mb-4">Ghi nhận các chỉ số xét nghiệm và kết luận y khoa cho bệnh nhân.</p>
+
+        <!-- Patient information summary box -->
+        <div class="booking-summary-box" style="background-color: var(--bg-base); border-radius: var(--radius-md); padding: 20px; margin-bottom: 30px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; border: 1px dashed var(--border-color);">
+            <div>
+                <label style="font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">Họ tên bệnh nhân</label>
+                <p style="margin: 0; font-weight: 700; color: var(--text-main); font-size: 16px;">{{ booking.patient_fullname }}</p>
+            </div>
+            <div>
+                <label style="font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">Số điện thoại liên hệ</label>
+                <p style="margin: 0; font-weight: 700; color: var(--primary); font-size: 16px;">{{ booking.patient_phone }}</p>
+            </div>
+            <div>
+                <label style="font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">Ngày sinh</label>
+                <p style="margin: 0; font-weight: 600; color: var(--text-main);">{{ booking.patient_dob|date:"d/m/Y" }}</p>
+            </div>
+            <div>
+                <label style="font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">Bác sĩ thực hiện</label>
+                <p style="margin: 0; font-weight: 600; color: var(--text-main);">BS. {{ booking.doctor.user.get_full_name|default:booking.doctor.user.username }}</p>
+            </div>
+            <div style="grid-column: 1 / -1;">
+                <label style="font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">Lý do khám / Triệu chứng lâm sàng</label>
+                <p style="margin: 0; font-size: 14px; color: var(--text-muted); font-style: italic;">{{ booking.symptoms_description }}</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'doctor_test_result' booking.id %}">
+            {% csrf_token %}
+
+            <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 20px;">
+                1. Thông tin chung phiếu xét nghiệm
+            </h3>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.test_code.id_for_label }}">Mã phiếu xét nghiệm *</label>
+                {{ form.test_code }}
+                {% if form.test_code.errors %}
+                    <ul class="form-errors">
+                        {% for error in form.test_code.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+                <span class="help-text">Mã phiếu duy nhất dùng để tra cứu. Đã được sinh tự động dựa trên mã lịch hẹn.</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.diagnosis.id_for_label }}">Chẩn đoán lâm sàng</label>
+                {{ form.diagnosis }}
+                {% if form.diagnosis.errors %}
+                    <ul class="form-errors">
+                        {% for error in form.diagnosis.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-top: 30px; margin-bottom: 20px;">
+                2. Chỉ số xét nghiệm chi tiết (Tùy chọn)
+            </h3>
+            <p class="text-muted" style="font-size: 13px; margin-bottom: 16px;">
+                Nhập các chỉ số hóa sinh cụ thể (ví dụ: Đường huyết, Cholesterol, Men gan...) để hiển thị dạng bảng cho bệnh nhân.
+            </p>
+
+            {{ formset.management_form }}
+            
+            <div class="table-responsive">
+                <table class="table" style="min-width: 100%;">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Tên chỉ số xét nghiệm *</th>
+                            <th style="width: 20%;">Kết quả *</th>
+                            <th style="width: 20%;">Khoảng tham chiếu *</th>
+                            <th style="width: 15%;">Đơn vị</th>
+                            <th style="width: 15%;">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in formset %}
+                            <tr class="formset-row">
+                                {{ f.id }}
+                                <td>
+                                    {{ f.test_name }}
+                                    {% if f.test_name.errors %}
+                                        <div style="color: var(--danger); font-size: 11px;">{{ f.test_name.errors.0 }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ f.result_value }}
+                                    {% if f.result_value.errors %}
+                                        <div style="color: var(--danger); font-size: 11px;">{{ f.result_value.errors.0 }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ f.reference_range }}
+                                    {% if f.reference_range.errors %}
+                                        <div style="color: var(--danger); font-size: 11px;">{{ f.reference_range.errors.0 }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ f.unit }}
+                                </td>
+                                <td>
+                                    {{ f.status }}
+                                    {% if formset.can_delete and f.instance.pk %}
+                                        <div style="margin-top: 6px; font-size: 12px; color: var(--danger);">
+                                            {{ f.DELETE }} <label for="{{ f.DELETE.id_for_label }}" style="cursor: pointer;">Xóa</label>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-top: 30px; margin-bottom: 20px;">
+                3. Nhận xét & Kết luận của bác sĩ
+            </h3>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.conclusion.id_for_label }}">Kết luận chung *</label>
+                {{ form.conclusion }}
+                {% if form.conclusion.errors %}
+                    <ul class="form-errors">
+                        {% for error in form.conclusion.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.notes.id_for_label }}">Lời dặn của Bác sĩ</label>
+                {{ form.notes }}
+                {% if form.notes.errors %}
+                    <ul class="form-errors">
+                        {% for error in form.notes.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <!-- Action buttons -->
+            <div style="display: flex; gap: 16px; margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 24px;">
+                <a href="{% url 'doctor_dashboard' %}" class="btn btn-secondary" style="flex: 1; text-align: center; line-height: 40px; height: 40px; padding: 0;">Quay lại</a>
+                <button type="submit" class="btn btn-primary" style="flex: 2; height: 40px; font-weight: bold;"><i class="fa-solid fa-save"></i> Lưu kết quả & Gửi mã tra cứu</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

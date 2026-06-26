@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Giới thiệu Bệnh viện Đại học Việt Nhật - VJU Hospital{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 40px; text-align: center;">
+        <h1 class="section-title">Giới thiệu Bệnh viện Đại học Việt Nhật</h1>
+        <p class="section-subtitle">Chăm sóc bằng cả trái tim - Uy tín tạo dựng niềm tin</p>
+    </div>
+
+    <!-- Overview Section -->
+    <div class="about-box-grid">
+        <div>
+            <h2 style="color: var(--primary); margin-bottom: 16px; font-size: 24px;">Giới thiệu chung</h2>
+            <p style="margin-bottom: 16px; text-align: justify; line-height: 1.7;">
+                Bệnh viện Đại học Việt Nhật (thuộc Trường Đại học Việt Nhật - Đại học Quốc gia Hà Nội) là cơ sở y tế thực hành chất lượng cao. Tọa lạc tại khu đô thị Hòa Lạc, Thạch Thất, Hà Nội, bệnh viện sở hữu hệ thống phòng khám khang trang cùng các trang thiết bị y khoa hiện đại hàng đầu được chuyển giao công nghệ trực tiếp từ Nhật Bản.
+            </p>
+            <p style="margin-bottom: 16px; text-align: justify; line-height: 1.7;">
+                Với sứ mệnh mang lại dịch vụ khám chữa bệnh tiêu chuẩn Nhật Bản cho người học, giảng viên và cộng đồng dân cư khu vực, bệnh viện không ngừng hợp tác chuyên môn chặt chẽ với các bệnh viện lớn tuyến trung ương như Bệnh viện Bạch Mai, Đại học Y Hà Nội, Bệnh viện 108... cung cấp các giải pháp chăm sóc y tế toàn diện nhất.
+            </p>
+        </div>
+        <div class="about-mission-card">
+            <h3 style="color: var(--primary-dark); margin-bottom: 12px; font-size: 20px;"><i class="fa-solid fa-heart-pulse"></i> Tầm nhìn & Sứ mệnh</h3>
+            <p style="margin-bottom: 12px; font-size: 14px; text-align: justify; line-height: 1.6;">
+                <strong>Tầm nhìn:</strong> Trở thành bệnh viện đại học y dược kiểu mẫu, tiên phong tích hợp nghiên cứu khoa học, đào tạo y khoa và khám chữa bệnh chất lượng cao tại khu vực Hà Nội và các vùng lân cận.
+            </p>
+            <p style="font-size: 14px; text-align: justify; line-height: 1.6;">
+                <strong>Sứ mệnh:</strong> Ứng dụng y học hiện đại kết hợp quy trình quản lý chất lượng nghiêm ngặt của Nhật Bản để nâng tầm sức khỏe cộng đồng.
+            </p>
+        </div>
+    </div>
+
+    <!-- Core Values Section -->
+    <section class="text-center my-5">
+        <h2 class="section-title">Giá trị cốt lõi</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 30px;" class="vpi-services-grid">
+            <div class="card" style="text-align: center; padding: 24px;">
+                <div style="font-size: 36px; color: var(--primary); margin-bottom: 12px;"><i class="fa-solid fa-user-doctor"></i></div>
+                <h4 style="color: var(--primary-dark); margin-bottom: 10px;">Chuyên Môn Vượt Trội</h4>
+                <p style="font-size: 13px; color: var(--text-muted);">Hội tụ các chuyên gia đầu ngành từ các bệnh viện lớn tuyến trung ương, hợp tác đào tạo và hội chẩn thường xuyên.</p>
+            </div>
+            <div class="card" style="text-align: center; padding: 24px;">
+                <div style="font-size: 36px; color: var(--primary); margin-bottom: 12px;"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                <h4 style="color: var(--primary-dark); margin-bottom: 10px;">Tận Tâm Chăm Sóc</h4>
+                <p style="font-size: 13px; color: var(--text-muted);">Coi bệnh nhân như người thân ruột thịt, chăm sóc ân cần, lắng nghe chia sẻ và thấu hiểu nỗi lo của người bệnh.</p>
+            </div>
+            <div class="card" style="text-align: center; padding: 24px;">
+                <div style="font-size: 36px; color: var(--primary); margin-bottom: 12px;"><i class="fa-solid fa-microscope"></i></div>
+                <h4 style="color: var(--primary-dark); margin-bottom: 10px;">Công Nghệ Tiên Phong</h4>
+                <p style="font-size: 13px; color: var(--text-muted);">Không ngừng đầu tư các dòng máy móc thế hệ mới đạt tiêu chuẩn quốc tế giúp tối ưu kết quả chẩn đoán chính xác.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quality Policy Section -->
+    <section class="my-5" style="background-color: #fff; border-radius: var(--radius-md); padding: 40px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+        <h2 style="color: var(--primary); margin-bottom: 24px; font-size: 24px; text-align: center;">Chính sách chất lượng</h2>
+        <div style="line-height: 1.8; font-size: 15px;">
+            <p style="margin-bottom: 12px; text-align: justify;">
+                Bệnh viện Đại học Việt Nhật cam kết tuân thủ nghiêm ngặt các quy định về an toàn y tế và quy trình khám chữa bệnh của Bộ Y tế Việt Nam. Chúng tôi duy trì chính sách cải tiến chất lượng liên tục:
+            </p>
+            <ul style="padding-left: 20px; margin-bottom: 16px;">
+                <li>Đào tạo cập nhật kiến thức liên tục cho đội ngũ điều dưỡng và kỹ thuật viên.</li>
+                <li>Hệ thống kiểm chuẩn xét nghiệm nội bộ đạt chuẩn quốc tế nghiêm ngặt, đảm bảo kết quả chính xác 99.9%.</li>
+                <li>Công khai, minh bạch bảng giá dịch vụ để khách hàng hoàn toàn chủ động lựa chọn gói khám phù hợp.</li>
+                <li>Ứng dụng công nghệ thông tin toàn diện vào đặt lịch, quản lý bệnh án điện tử nhằm rút ngắn thời gian làm thủ tục cho người bệnh.</li>
+            </ul>
+        </div>
+    </section>
+</div>
+{% endblock %}

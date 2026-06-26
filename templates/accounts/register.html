@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng ký bệnh nhân mới - HealthyFlow{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto;">
+    <div class="card card-hover">
+        <h2 class="text-center" style="margin-bottom: 24px;">Đăng ký Bệnh nhân mới</h2>
+        
+        <form method="POST" action="{% url 'register' %}">
+            {% csrf_token %}
+            
+            <h3 style="font-size: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 16px;">
+                <i class="fa-solid fa-lock"></i> Thông tin đăng nhập
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }} *</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<ul class="form-errors">{% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<ul class="form-errors">{% for error in form.email.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }} *</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}<ul class="form-errors">{% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.confirm_password.id_for_label }}">{{ form.confirm_password.label }} *</label>
+                    {{ form.confirm_password }}
+                    {% if form.confirm_password.errors %}<ul class="form-errors">{% for error in form.confirm_password.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            </div>
+
+            <h3 style="font-size: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-top: 20px; margin-bottom: 16px;">
+                <i class="fa-solid fa-address-card"></i> Thông tin cá nhân bệnh nhân
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }} *</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}<ul class="form-errors">{% for error in form.last_name.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }} *</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}<ul class="form-errors">{% for error in form.first_name.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }} *</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}<ul class="form-errors">{% for error in form.phone_number.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.gender.id_for_label }}">{{ form.gender.label }} *</label>
+                    {{ form.gender }}
+                    {% if form.gender.errors %}<ul class="form-errors">{% for error in form.gender.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="{{ form.date_of_birth.id_for_label }}">{{ form.date_of_birth.label }}</label>
+                {{ form.date_of_birth }}
+                {% if form.date_of_birth.errors %}<ul class="form-errors">{% for error in form.date_of_birth.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+                {{ form.address }}
+                {% if form.address.errors %}<ul class="form-errors">{% for error in form.address.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-full mt-4">Đăng ký tài khoản</button>
+        </form>
+        
+        <div class="text-center mt-4">
+            <span class="text-muted">Đã có tài khoản? </span>
+            <a href="{% url 'login' %}" style="color: var(--primary); font-weight: 600;">Đăng nhập tại đây</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add bootstrap form-control classes dynamically for registration fields
+    document.querySelectorAll('input, select, textarea').forEach(function(el) {
+        if (!el.classList.contains('form-control') && el.type !== 'submit') {
+            el.classList.add('form-control');
+        }
+    });
+</script>
+{% endblock %}

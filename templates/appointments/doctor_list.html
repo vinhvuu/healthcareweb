@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Tìm kiếm Bác sĩ - HealthyFlow{% endblock %}
+
+{% block content %}
+<div class="search-filter-box">
+    <h2 style="margin-bottom: 20px; color: var(--primary-dark);"><i class="fa-solid fa-filter"></i> Tìm kiếm & Lọc Bác sĩ</h2>
+    <form method="GET" action="{% url 'doctor_list' %}" class="search-form-grid">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" style="margin-bottom: 4px;">Từ khóa</label>
+            <input type="text" name="q" class="form-control" placeholder="Tên bác sĩ, kinh nghiệm, từ khóa..." value="{{ query }}">
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" style="margin-bottom: 4px;">Chuyên khoa</label>
+            <select name="specialty" class="form-control">
+                <option value="">Tất cả chuyên khoa</option>
+                {% for spec in specialties %}
+                    <option value="{{ spec.id }}" {% if selected_specialty == spec.id %}selected{% endif %}>{{ spec.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-search"></i> Tìm kiếm</button>
+    </form>
+</div>
+
+<h2 style="margin-bottom: 24px; color: var(--primary-dark);">Kết quả tìm kiếm</h2>
+
+<div class="doctors-grid">
+    {% for doc in doctors %}
+        <div class="card doctor-card card-hover">
+            <div class="doctor-avatar-container">
+                <i class="fa-solid fa-user-doctor"></i>
+            </div>
+            <h3>BS. {{ doc.user.get_full_name|default:doc.user.username }}</h3>
+            <span class="doctor-specialty">{{ doc.specialty.name }}</span>
+            <p class="text-muted mt-4" style="font-size: 14px; min-height: 48px;">
+                {{ doc.qualifications }} | Phòng: {{ doc.room_number }}
+            </p>
+            <div class="doctor-fee">
+                Giá khám: <span style="color: var(--primary);">{{ doc.consulting_fee|floatformat:0 }} VNĐ</span>
+            </div>
+            <a href="{% url 'doctor_detail' doc.id %}" class="btn btn-primary btn-sm btn-full">Chọn & Đặt lịch khám</a>
+        </div>
+    {% empty %}
+        <div class="card text-center" style="grid-column: 1/-1; padding: 60px 20px;">
+            <div class="empty-state-icon"><i class="fa-solid fa-user-slash"></i></div>
+            <h3>Không tìm thấy bác sĩ phù hợp</h3>
+            <p class="text-muted mt-4">Vui lòng thay đổi từ khóa tìm kiếm hoặc bộ lọc chuyên khoa để có kết quả chính xác hơn.</p>
+            <div class="mt-4">
+                <a href="{% url 'doctor_list' %}" class="btn btn-secondary btn-sm">Xóa bộ lọc</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

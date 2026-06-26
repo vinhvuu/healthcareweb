@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Xác nhận đặt lịch khám - HealthyFlow{% endblock %}
+
+{% block content %}
+<div class="booking-confirm-card">
+    <div class="card">
+        <h2 class="text-center" style="margin-bottom: 8px;"><i class="fa-solid fa-hospital-user" style="color: var(--primary);"></i> Đăng ký thông tin khám bệnh</h2>
+        <p class="text-center text-muted mb-4">Vui lòng kiểm tra kỹ khung giờ khám và cập nhật thông tin người khám bệnh bên dưới.</p>
+        
+        <!-- Booking details summary box -->
+        <div class="booking-summary-box">
+            <div class="summary-item">
+                <label>Bác sĩ</label>
+                <p>BS. {{ schedule.doctor.user.get_full_name|default:schedule.doctor.user.username }}</p>
+            </div>
+            <div class="summary-item">
+                <label>Chuyên khoa</label>
+                <p>{{ schedule.doctor.specialty.name }}</p>
+            </div>
+            <div class="summary-item">
+                <label>Thời gian</label>
+                <p>{{ schedule.time_slot }} - Ngày {{ schedule.date|date:"d/m/Y" }}</p>
+            </div>
+            <div class="summary-item">
+                <label>Phòng khám & Phí</label>
+                <p>Phòng {{ schedule.doctor.room_number }} | {{ schedule.doctor.consulting_fee|floatformat:0 }} VNĐ</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'booking_create' schedule.id %}">
+            {% csrf_token %}
+            
+            <h3 style="font-size: 16px; color: var(--primary-dark); border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 16px;">
+                Thông tin Bệnh nhân thực tế
+            </h3>
+            
+            <div class="form-group">
+                <label class="form-label" for="{{ form.patient_fullname.id_for_label }}">{{ form.patient_fullname.label }} *</label>
+                {{ form.patient_fullname }}
+                {% if form.patient_fullname.errors %}
+                    <ul class="form-errors">
+                        {% for error in form.patient_fullname.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+                <span class="help-text">Nhập chính xác họ tên trong thẻ BHYT hoặc CMND/CCCD.</span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.patient_phone.id_for_label }}">{{ form.patient_phone.label }} *</label>
+                    {{ form.patient_phone }}
+                    {% if form.patient_phone.errors %}
+                        <ul class="form-errors">
+                            {% for error in form.patient_phone.errors %}<li>{{ error }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.patient_gender.id_for_label }}">{{ form.patient_gender.label }} *</label>
+                    {{ form.patient_gender }}
+                    {% if form.patient_gender.errors %}
+                        <ul class="form-errors">
+                            {% for error in form.patient_gender.errors %}<li>{{ error }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="{{ form.patient_dob.id_for_label }}">{{ form.patient_dob.label }} *</label>
+                {{ form.patient_dob }}
+                {% if form.patient_dob.errors %}
+                    <ul class="form-errors">
+                        {% for error in form.patient_dob.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="{{ form.symptoms_description.id_for_label }}">{{ form.symptoms_description.label }} *</label>
+                {{ form.symptoms_description }}
+                {% if form.symptoms_description.errors %}
+                    <ul class="form-errors">
+                        {% for error in form.symptoms_description.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div style="display: flex; gap: 12px; margin-top: 30px;">
+                <a href="{% url 'doctor_detail' schedule.doctor.id %}" class="btn btn-secondary" style="flex: 1;">Hủy bỏ</a>
+                <button type="submit" class="btn btn-primary" style="flex: 2;"><i class="fa-solid fa-circle-check"></i> Xác nhận Đặt lịch khám</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
